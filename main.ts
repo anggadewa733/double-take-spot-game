@@ -1,9 +1,10 @@
 // Double Take — hand-in program (Node 22, standard library only).
 //
-// The game itself is the static site in game/: one self-contained
-// game/index.html whose canvas code draws all four spot-the-difference
-// scenes, so it plays offline in a desktop browser with no network
-// request and no assets. This program copies game/ and screenshots/
+// The game itself is the static site in game/: a shell page plus one-job
+// modules under game/js/ that procedurally draw 36 spot-the-difference
+// scenes (378 differences across 6 worlds) on canvas, so it plays
+// offline in a desktop browser with no network request and no assets.
+// This program copies game/ and screenshots/
 // beside itself into the output directory (/output in the grader,
 // MAKEFUN_OUTPUT_DIR locally) and writes dossier.json there with the
 // vendored make.fun library, which is what the judge reads.
