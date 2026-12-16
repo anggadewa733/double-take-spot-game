@@ -1,6 +1,7 @@
 // Keyboard controls: the whole hunt is playable without a mouse —
 // arrows steer the crosshair, Tab hops between pictures, Enter rings a
-// difference, H spends a hint, R restarts, N advances, M mutes.
+// difference, H spends a hint, R restarts, N advances, M mutes, C opens
+// the codex ledger, and 1–9 jump straight to a level.
 
 export function attachKeyboardControls(handlers) {
   function onKeyDown(event) {
@@ -16,6 +17,8 @@ export function attachKeyboardControls(handlers) {
     else if (key === 'r' || key === 'R') handlers.restartLevel();
     else if (key === 'n' || key === 'N') handlers.nextLevel();
     else if (key === 'm' || key === 'M') handlers.toggleMute();
+    else if (key === 'c' || key === 'C') handlers.toggleCodex();
+    else if (key === 'Escape') handlers.closeCodex();
     else if (key === 'p' || key === 'P') handlers.switchPanel();
     else if (/^[1-9]$/.test(key)) handlers.pickLevel(Number(key));
     else return;
@@ -29,4 +32,4 @@ export function attachKeyboardControls(handlers) {
 
 export const KEYBOARD_HELP =
   'Arrows move the crosshair · Tab switches picture · Enter marks · ' +
-  'H hint · R restart · N next scene · M mute · 1–9 jump to a level';
+  'H hint · R restart · N next scene · C codex · M mute · 1–9 jump to a level';

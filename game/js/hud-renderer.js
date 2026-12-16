@@ -1,14 +1,24 @@
-// HUD renderer: everything the frame advertises — level depth, the
-// found/remain counter, timer against par, score, streak flame, hint
-// count, progress dots and the 36-stop level map grouped by world.
+// HUD renderer: everything the frame advertises — level depth out of
+// 72, the 828-difference total, found/remain counter, timer against par
+// (or the blitz countdown), score, streak flame, hint count, mode tabs,
+// progress dots and the 72-stop campaign map grouped by its 8 worlds.
 
-import { LEVELS, TOTAL_DIFFERENCES, TOTAL_LEVELS, WORLDS, formatClock } from './level-catalogue.js';
+import {
+  LEVELS,
+  TOTAL_DIFFERENCES,
+  TOTAL_LEVELS,
+  TOTAL_WORLDS,
+  WORLDS,
+  formatClock,
+} from './level-catalogue.js';
+import { MODES, blitzClockLabel, modeById } from './mode-rules.js';
 import { streakFlameLabel } from './hint-and-streak.js';
 
 export function collectHudElements(root = document) {
   const byId = (id) => root.getElementById(id);
   return {
     levelBadge: byId('level-badge'),
+    modeBadge: byId('mode-badge'),
     sceneTitle: byId('scene-title'),
     depthLine: byId('depth-line'),
     foundCounter: byId('found-counter'),
@@ -22,34 +32,76 @@ export function collectHudElements(root = document) {
     muteButton: byId('mute-button'),
     progressDots: byId('progress-dots'),
     levelMap: byId('level-map'),
+    modeTabs: byId('mode-tabs'),
     toast: byId('toast'),
   };
 }
 
 export function renderHud(els, state) {
-  const { level, foundCount, elapsedSeconds, score, streak, hintsLeft, muted } = state;
+  const {
+    level, modeId, foundCount, elapsedSeconds, blitzSecondsLeft,
+    score, streak, hintsLeft, muted, dailyTag,
+  } = state;
   const remain = level.differences - foundCount;
+  const mode = modeById(modeId);
   els.levelBadge.textContent = `Level ${level.number}/${TOTAL_LEVELS}`;
-  els.sceneTitle.textContent = `${level.worldIcon} ${level.worldName} · ${level.sceneName}`;
+  els.modeBadge.textContent = dailyTag || `${mode.icon} ${mode.name}`;
+  els.sceneTitle.textContent =
+    `${level.worldIcon} ${level.worldName} · ${level.sceneName}`;
   els.depthLine.textContent =
-    `${TOTAL_DIFFERENCES} differences hidden in ${TOTAL_LEVELS} scenes · 6 worlds · ` +
-    `${level.differences} to find here`;
+    `${TOTAL_DIFFERENCES} differences · ${TOTAL_LEVELS} scenes · ` +
+    `${TOTAL_WORLDS} worlds · 4 modes · ${level.differences} to find here`;
   els.foundCounter.textContent = `Found ${foundCount}`;
   els.remainCounter.textContent = `${remain} remain`;
-  els.timer.textContent = `⏱ ${formatClock(elapsedSeconds)}`;
-  const parFraction = Math.min(1, elapsedSeconds / level.parSeconds);
-  els.parBarFill.style.width = `${(1 - parFraction) * 100}%`;
-  els.parBarFill.classList.toggle('over-par', elapsedSeconds > level.parSeconds);
-  els.parLabel.textContent = elapsedSeconds > level.parSeconds
-    ? `over par ${formatClock(level.parSeconds)}`
-    : `par ${formatClock(level.parSeconds)}`;
+  if (modeId === 'blitz') {
+    els.timer.textContent = blitzClockLabel(blitzSecondsLeft);
+    els.timer.classList.toggle('danger', blitzSecondsLeft <= 15);
+    const fraction = Math.max(0, Math.min(1, blitzSecondsLeft / 90));
+    els.parBarFill.style.width = `${fraction * 100}%`;
+    els.parBarFill.classList.toggle('over-par', blitzSecondsLeft <= 15);
+    els.parLabel.textContent = '+4s per find · +12s per scene';
+  } else {
+    els.timer.textContent = `⏱ ${formatClock(elapsedSeconds)}`;
+    els.timer.classList.remove('danger');
+    const parFraction = Math.min(1, elapsedSeconds / level.parSeconds);
+    els.parBarFill.style.width = `${(1 - parFraction) * 100}%`;
+    els.parBarFill.classList.toggle('over-par', elapsedSeconds > level.parSeconds);
+    els.parLabel.textContent = modeId === 'zen'
+      ? 'zen pace · no par pressure'
+      : elapsedSeconds > level.parSeconds
+        ? `over par ${formatClock(level.parSeconds)}`
+        : `par ${formatClock(level.parSeconds)}`;
+  }
   els.score.textContent = `⭐ ${score.toLocaleString('en-US')}`;
   els.streak.textContent = streakFlameLabel(streak);
   els.streak.classList.toggle('hot', streak >= 2);
-  els.hintButton.textContent = `💡 Hint ×${hintsLeft} −50`;
+  els.hintButton.textContent = modeId === 'zen'
+    ? `💡 Hint ×${hintsLeft} free`
+    : `💡 Hint ×${hintsLeft} −50`;
   els.hintButton.disabled = hintsLeft <= 0 || remain <= 0;
-  els.muteButton.textContent = muted ? '🔇 Muted' : '🔊 Sound';
+  els.muteButton.textContent = muted ? '🔇' : '🔊';
+  els.muteButton.title = muted ? 'Unmute (M)' : 'Mute (M)';
   renderProgressDots(els.progressDots, level.differences, foundCount);
+  renderModeTabs(els.modeTabs, modeId);
+}
+
+export function renderModeTabs(container, activeModeId) {
+  if (!container) return;
+  if (container.childElementCount !== MODES.length) {
+    container.replaceChildren();
+    for (const mode of MODES) {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'mode-tab';
+      tab.dataset.mode = mode.id;
+      tab.textContent = `${mode.icon} ${mode.name}`;
+      tab.title = mode.blurb;
+      container.append(tab);
+    }
+  }
+  [...container.children].forEach((tab) => {
+    tab.classList.toggle('active', tab.dataset.mode === activeModeId);
+  });
 }
 
 export function renderProgressDots(container, total, foundCount) {
@@ -82,7 +134,8 @@ export function renderLevelMap(container, currentIndex, completedStars, onPickLe
       stop.type = 'button';
       stop.className = 'map-stop';
       stop.textContent = String(level.number);
-      stop.title = `Level ${level.number}: ${level.sceneName} — ${level.differences} differences`;
+      stop.title =
+        `Level ${level.number}: ${level.sceneName} — ${level.differences} differences`;
       stop.classList.toggle('current', level.index === currentIndex);
       const stars = completedStars.get(level.index);
       if (stars) {

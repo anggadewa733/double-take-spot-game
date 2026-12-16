@@ -1,7 +1,9 @@
 // Difference generator: builds one dense procedural scene per level from
-// its seed — a jittered grid of roughly eighty props over a painted
-// backdrop, edge to edge — then quietly mutates a chosen few in the twin:
-// a recolour, a vanish, an extra stripe, a flip, a growth spurt, a swap.
+// its seed — a jittered grid of ninety-six props plus a sprinkled second
+// layer, roughly 140 props edge to edge over a painted backdrop — then
+// quietly mutates a chosen few in the twin: a recolour, a vanish, an
+// extra stripe, a flip, a growth spurt, a shrink, a swap, a trim change.
+// Eight mutation kinds across 72 scenes make the 828 differences.
 
 import { makeSeededRandom } from './seeded-random.js';
 import { MARKET_PALETTE, MARKET_PROPS, paintMarketBackground } from './scene-painter-market.js';
@@ -10,6 +12,8 @@ import { CAFE_PALETTE, CAFE_PROPS, paintCafeBackground } from './scene-painter-c
 import { FESTIVAL_PALETTE, FESTIVAL_PROPS, paintFestivalBackground } from './scene-painter-festival.js';
 import { FOREST_PALETTE, FOREST_PROPS, paintForestBackground } from './scene-painter-forest.js';
 import { SNOW_PALETTE, SNOW_PROPS, paintSnowBackground } from './scene-painter-snow.js';
+import { DESERT_PALETTE, DESERT_PROPS, paintDesertBackground } from './scene-painter-desert.js';
+import { SPACE_PALETTE, SPACE_PROPS, paintSpaceBackground } from './scene-painter-space.js';
 
 export const PANEL_WIDTH = 612;
 export const PANEL_HEIGHT = 459;
@@ -21,14 +25,34 @@ const WORLD_KITS = {
   festival: { props: FESTIVAL_PROPS, palette: FESTIVAL_PALETTE, paintBackground: paintFestivalBackground },
   forest: { props: FOREST_PROPS, palette: FOREST_PALETTE, paintBackground: paintForestBackground },
   snow: { props: SNOW_PROPS, palette: SNOW_PALETTE, paintBackground: paintSnowBackground },
+  desert: { props: DESERT_PROPS, palette: DESERT_PALETTE, paintBackground: paintDesertBackground },
+  space: { props: SPACE_PROPS, palette: SPACE_PALETTE, paintBackground: paintSpaceBackground },
 };
 
-const FLIPPABLE_KINDS = new Set(['cat', 'boat', 'bird', 'flag', 'book', 'fish', 'house']);
-const MUTATION_KINDS = ['recolour', 'vanish', 'extra-stripe', 'flip', 'grow', 'swap', 'accent-swap'];
+const FLIPPABLE_KINDS = new Set([
+  'cat', 'boat', 'bird', 'flag', 'book', 'fish', 'house',
+  'palm', 'rocket', 'telescope',
+]);
+
+export const MUTATION_KINDS = [
+  'recolour', 'vanish', 'extra-stripe', 'flip',
+  'grow', 'shrink', 'swap', 'accent-swap',
+];
+
+export const MUTATION_LABELS = {
+  recolour: 'changed colour',
+  vanish: 'vanished',
+  'extra-stripe': 'grew a stripe',
+  flip: 'turned around',
+  grow: 'grew',
+  shrink: 'shrank',
+  swap: 'became something else',
+  'accent-swap': 'changed its trim',
+};
 
 export function scatterSceneElements(level, kit, rng) {
-  const columns = 11;
-  const rows = 7;
+  const columns = 12;
+  const rows = 8;
   const cellWidth = PANEL_WIDTH / columns;
   const cellHeight = PANEL_HEIGHT / rows;
   const elements = [];
@@ -37,11 +61,11 @@ export function scatterSceneElements(level, kit, rng) {
       const [color, accent] = rng.pick(kit.palette);
       elements.push({
         kind: rng.pick(kit.props),
-        x: (col + 0.5) * cellWidth + rng.range(-11, 11),
-        y: (row + 0.5) * cellHeight + rng.range(-9, 9),
+        x: (col + 0.5) * cellWidth + rng.range(-10, 10),
+        y: (row + 0.5) * cellHeight + rng.range(-8, 8),
         // Props grow toward the viewer: small near the horizon, chunky
         // in the foreground, so the frame reads with depth.
-        size: 40 + row * 4.6 + rng.range(-5, 7),
+        size: 37 + row * 4.1 + rng.range(-5, 7),
         color,
         accent,
         flip: rng.chance(0.5),
@@ -51,13 +75,13 @@ export function scatterSceneElements(level, kit, rng) {
   }
   // A second, smaller layer sprinkled between the grid props keeps every
   // gap busy — this is a hidden-object hunt, not a gallery wall.
-  for (let i = 0; i < 34; i += 1) {
+  for (let i = 0; i < 46; i += 1) {
     const [color, accent] = rng.pick(kit.palette);
     elements.push({
       kind: rng.pick(kit.props),
-      x: rng.range(18, PANEL_WIDTH - 18),
-      y: rng.range(20, PANEL_HEIGHT - 18),
-      size: rng.range(22, 36),
+      x: rng.range(16, PANEL_WIDTH - 16),
+      y: rng.range(18, PANEL_HEIGHT - 16),
+      size: rng.range(21, 35),
       color,
       accent,
       flip: rng.chance(0.5),
@@ -86,6 +110,8 @@ function mutateElement(element, mutation, kit, rng) {
     else twin.color = rng.pick(kit.palette.filter(([color]) => color !== element.color))[0];
   } else if (mutation === 'grow') {
     twin.size = element.size * 1.42;
+  } else if (mutation === 'shrink') {
+    twin.size = element.size * 0.58;
   } else if (mutation === 'swap') {
     const choices = [...new Set(kit.props)].filter((kind) => kind !== element.kind);
     twin.kind = rng.pick(choices);
@@ -94,29 +120,22 @@ function mutateElement(element, mutation, kit, rng) {
 }
 
 export function differenceLabel(element, mutation) {
-  const names = {
-    recolour: `the ${element.kind} changed colour`,
-    vanish: `the ${element.kind} vanished`,
-    'extra-stripe': `the ${element.kind} grew a stripe`,
-    flip: `the ${element.kind} turned around`,
-    grow: `the ${element.kind} grew`,
-    swap: `the ${element.kind} became something else`,
-    'accent-swap': `the ${element.kind} changed its trim`,
-  };
-  return names[mutation] || `the ${element.kind} changed`;
+  return `the ${element.kind} ${MUTATION_LABELS[mutation] || 'changed'}`;
 }
 
 export function chooseDifferenceElements(elements, count, rng) {
   // Keep differences off the very edge so a found ring never clips the
-  // panel frame; the hunt stays fair and the markers read cleanly.
+  // panel frame; the hunt stays fair and the markers read cleanly. The
+  // spacing requirement relaxes in steps so even the 16-difference
+  // finale always finds room.
   const inFrame = elements
     .map((element, index) => ({ element, index }))
     .filter(({ element }) =>
-      element.x > 48 && element.x < PANEL_WIDTH - 48 &&
-      element.y > 48 && element.y < PANEL_HEIGHT - 48);
+      element.x > 46 && element.x < PANEL_WIDTH - 46 &&
+      element.y > 46 && element.y < PANEL_HEIGHT - 46);
   const shuffled = rng.shuffle(inFrame);
   const chosen = [];
-  for (const minDistance of [118, 92, 64, 0]) {
+  for (const minDistance of [112, 88, 62, 0]) {
     for (const candidate of shuffled) {
       if (chosen.length >= count) break;
       if (chosen.some((picked) => picked.index === candidate.index)) continue;
@@ -147,7 +166,7 @@ export function buildScene(level) {
       elementIndex: index,
       x: element.x,
       y: element.y,
-      radius: Math.max(30, element.size * 0.66),
+      radius: Math.max(29, element.size * 0.66),
       mutation,
       label: differenceLabel(element, mutation),
     };
@@ -160,4 +179,17 @@ export function buildScene(level) {
     differences,
     backgroundSeed: (level.seed ^ 0xba5eba11) >>> 0,
   };
+}
+
+// Campaign-wide mutation census for the codex ledger: build every scene
+// from its seed and count what the twin actually did, so the ledger's
+// numbers are measured, never typed in by hand.
+export function mutationCensus(levels) {
+  const counts = Object.fromEntries(MUTATION_KINDS.map((kind) => [kind, 0]));
+  for (const level of levels) {
+    for (const difference of buildScene(level).differences) {
+      counts[difference.mutation] += 1;
+    }
+  }
+  return counts;
 }

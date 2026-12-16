@@ -410,6 +410,154 @@ function paintBook(ctx, x, y, s, color, accent, flip) {
   paintRoundedRect(ctx, x - s * 0.16, y + s * 0.3, s * 0.24, s * 0.06, s * 0.03, accent);
 }
 
+function paintCactus(ctx, x, y, s, color, accent) {
+  paintRoundedRect(ctx, x - s * 0.13, y - s * 0.52, s * 0.26, s * 1.04, s * 0.13, color);
+  // Arms: out, then up, with rounded elbows.
+  paintRoundedRect(ctx, x - s * 0.42, y - s * 0.08, s * 0.3, s * 0.16, s * 0.08, color);
+  paintRoundedRect(ctx, x - s * 0.46, y - s * 0.42, s * 0.18, s * 0.42, s * 0.09, color);
+  paintRoundedRect(ctx, x + s * 0.12, y + s * 0.08, s * 0.3, s * 0.16, s * 0.08, color);
+  paintRoundedRect(ctx, x + s * 0.28, y - s * 0.24, s * 0.18, s * 0.4, s * 0.09, color);
+  ctx.beginPath(); // rib lines down the trunk
+  for (const dx of [-0.05, 0.05]) {
+    ctx.moveTo(x + s * dx, y - s * 0.44);
+    ctx.lineTo(x + s * dx, y + s * 0.44);
+  }
+  ctx.strokeStyle = 'rgba(10,60,40,0.45)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  for (let i = 0; i < 5; i += 1) { // blossom crown
+    const angle = (i / 5) * Math.PI * 2;
+    paintCircle(ctx, x + Math.cos(angle) * s * 0.11, y - s * 0.56 + Math.sin(angle) * s * 0.07,
+      s * 0.075, accent);
+  }
+  paintCircle(ctx, x, y - s * 0.56, s * 0.06, '#fff6e8');
+  paintEllipse(ctx, x, y + s * 0.54, s * 0.34, s * 0.07, 'rgba(120,64,28,0.35)');
+}
+
+function paintPyramid(ctx, x, y, s, color, accent) {
+  paintTriangle(ctx, x, y - s * 0.52, x - s * 0.56, y + s * 0.48, x + s * 0.56, y + s * 0.48, color);
+  paintTriangle(ctx, x, y - s * 0.52, x, y + s * 0.48, x + s * 0.56, y + s * 0.48, accent);
+  paintTriangle(ctx, x, y - s * 0.52, x - s * 0.13, y - s * 0.28, x + s * 0.13, y - s * 0.28, '#ffd166');
+  ctx.beginPath(); // stone courses
+  for (let i = 1; i <= 3; i += 1) {
+    const t = i / 4;
+    const half = s * 0.56 * t;
+    const courseY = y - s * 0.52 + s * t;
+    ctx.moveTo(x - half, courseY);
+    ctx.lineTo(x + half, courseY);
+  }
+  ctx.strokeStyle = 'rgba(90,44,20,0.4)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  paintRoundedRect(ctx, x - s * 0.08, y + s * 0.2, s * 0.16, s * 0.28, s * 0.06, '#4a2c14'); // doorway
+  paintCircle(ctx, x, y + s * 0.14, s * 0.045, '#ffd166');
+}
+
+function paintPalm(ctx, x, y, s, color, accent, flip) {
+  const dir = flip ? -1 : 1;
+  ctx.beginPath(); // curved trunk with ring marks
+  ctx.moveTo(x, y + s * 0.54);
+  ctx.quadraticCurveTo(x + dir * s * 0.1, y, x + dir * s * 0.26, y - s * 0.34);
+  ctx.strokeStyle = '#8a5a33';
+  ctx.lineWidth = s * 0.13;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  const crownX = x + dir * s * 0.26;
+  const crownY = y - s * 0.36;
+  for (let i = 0; i < 6; i += 1) { // fronds fanning out and drooping
+    const angle = Math.PI * (0.08 + i * 0.17);
+    const reach = s * 0.58;
+    ctx.beginPath();
+    ctx.moveTo(crownX, crownY);
+    ctx.quadraticCurveTo(
+      crownX + Math.cos(angle) * reach * 0.6, crownY - Math.sin(angle) * reach * 0.72,
+      crownX + Math.cos(angle) * reach, crownY - Math.sin(angle) * reach * 0.34 + s * 0.16,
+    );
+    ctx.strokeStyle = color;
+    ctx.lineWidth = s * 0.075;
+    ctx.stroke();
+  }
+  paintCircle(ctx, crownX - s * 0.09, crownY + s * 0.07, s * 0.09, accent); // coconuts
+  paintCircle(ctx, crownX + s * 0.08, crownY + s * 0.1, s * 0.09, accent);
+  paintEllipse(ctx, x, y + s * 0.56, s * 0.3, s * 0.06, 'rgba(120,64,28,0.3)');
+}
+
+function paintRocket(ctx, x, y, s, color, accent, flip) {
+  const dir = flip ? -1 : 1;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(dir * 0.5); // leaning into the launch
+  paintEllipse(ctx, 0, -s * 0.08, s * 0.24, s * 0.5, '#fff6e8'); // hull
+  paintTriangle(ctx, 0, -s * 0.72, -s * 0.2, -s * 0.34, s * 0.2, -s * 0.34, color); // nose
+  paintCircle(ctx, 0, -s * 0.14, s * 0.13, '#00bbf9'); // porthole
+  paintCircle(ctx, -s * 0.04, -s * 0.18, s * 0.045, '#eaf9ff');
+  paintRoundedRect(ctx, -s * 0.24, s * 0.14, s * 0.48, s * 0.11, s * 0.05, accent); // waistband
+  paintTriangle(ctx, -s * 0.2, s * 0.08, -s * 0.46, s * 0.46, -s * 0.16, s * 0.42, color); // fins
+  paintTriangle(ctx, s * 0.2, s * 0.08, s * 0.46, s * 0.46, s * 0.16, s * 0.42, color);
+  paintTriangle(ctx, 0, s * 0.78, -s * 0.15, s * 0.4, s * 0.15, s * 0.4, '#ffb340'); // flame
+  paintTriangle(ctx, 0, s * 0.62, -s * 0.08, s * 0.4, s * 0.08, s * 0.4, '#ff8c42');
+  ctx.restore();
+  paintCircle(ctx, x - dir * s * 0.42, y + s * 0.52, s * 0.1, 'rgba(255,246,232,0.75)'); // smoke puffs
+  paintCircle(ctx, x - dir * s * 0.58, y + s * 0.62, s * 0.14, 'rgba(255,246,232,0.55)');
+}
+
+function paintPlanet(ctx, x, y, s, color, accent) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.3);
+  ctx.beginPath(); // back of the ring
+  ctx.ellipse(0, 0, s * 0.62, s * 0.19, 0, Math.PI, Math.PI * 2);
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = s * 0.11;
+  ctx.stroke();
+  ctx.restore();
+  paintCircle(ctx, x, y, s * 0.36, color);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, s * 0.36, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(255,246,232,0.4)';
+  ctx.fillRect(x - s * 0.36, y - s * 0.2, s * 0.72, s * 0.12); // cloud bands
+  ctx.fillRect(x - s * 0.36, y + s * 0.06, s * 0.72, s * 0.1);
+  paintEllipse(ctx, x + s * 0.14, y + s * 0.14, s * 0.13, s * 0.08, accent); // storm spot
+  ctx.restore();
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.3);
+  ctx.beginPath(); // front of the ring
+  ctx.ellipse(0, 0, s * 0.62, s * 0.19, 0, 0, Math.PI);
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = s * 0.11;
+  ctx.stroke();
+  ctx.restore();
+  paintCircle(ctx, x + s * 0.52, y - s * 0.44, s * 0.09, '#e8e4f5'); // moonlet
+}
+
+function paintTelescope(ctx, x, y, s, color, accent, flip) {
+  const dir = flip ? -1 : 1;
+  ctx.save();
+  ctx.translate(x, y - s * 0.12);
+  ctx.rotate(dir * -0.62); // tube aimed up at the good stars
+  paintRoundedRect(ctx, -s * 0.52, -s * 0.13, s * 1.04, s * 0.26, s * 0.1, color);
+  paintRoundedRect(ctx, s * 0.34, -s * 0.17, s * 0.2, s * 0.34, s * 0.06, accent); // objective bell
+  paintCircle(ctx, s * 0.44, 0, s * 0.1, '#bfe9ff'); // lens glint
+  paintRoundedRect(ctx, -s * 0.62, -s * 0.07, s * 0.14, s * 0.14, s * 0.05, '#3a3358'); // eyepiece
+  paintRoundedRect(ctx, -s * 0.1, -s * 0.16, s * 0.12, s * 0.32, s * 0.04, accent); // collar
+  ctx.restore();
+  ctx.beginPath(); // tripod legs
+  ctx.moveTo(x, y - s * 0.02);
+  ctx.lineTo(x - s * 0.34, y + s * 0.54);
+  ctx.moveTo(x, y - s * 0.02);
+  ctx.lineTo(x + s * 0.06, y + s * 0.54);
+  ctx.moveTo(x, y - s * 0.02);
+  ctx.lineTo(x + s * 0.4, y + s * 0.54);
+  ctx.strokeStyle = '#3a3358';
+  ctx.lineWidth = s * 0.07;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  paintCircle(ctx, x, y - s * 0.02, s * 0.08, accent); // mount hub
+}
+
 const PROP_PAINTERS = {
   cat: paintCat,
   tree: paintTree,
@@ -434,6 +582,12 @@ const PROP_PAINTERS = {
   lantern: paintLantern,
   wheel: paintWheel,
   book: paintBook,
+  cactus: paintCactus,
+  pyramid: paintPyramid,
+  palm: paintPalm,
+  rocket: paintRocket,
+  planet: paintPlanet,
+  telescope: paintTelescope,
 };
 
 export const PROP_KINDS = Object.keys(PROP_PAINTERS);

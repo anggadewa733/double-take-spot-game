@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Double Take — Spot the Difference · 36 scenes, 378 differences</title>
+<title>Double Take — Spot the Difference · 72 scenes, 828 differences, 8 worlds</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%20100'%3E%3Ctext%20y%3D'.9em'%20font-size%3D'90'%3E%F0%9F%94%8D%3C%2Ftext%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="css/hud-and-layout.css">
 </head>
@@ -11,15 +11,15 @@
 <header>
   <div>
     <h1>DOUBLE <span class="take">TAKE</span></h1>
-    <div class="tagline">Two pictures. A handful of sneaky changes. Ring every difference.</div>
-    <div class="depth-line" id="depth-line">378 differences hidden in 36 scenes · 6 worlds</div>
+    <div class="depth-line" id="depth-line">828 differences · 72 scenes · 8 worlds · 4 modes</div>
   </div>
   <div class="hud">
-    <span class="pill level" id="level-badge">Level 1/36</span>
+    <span class="pill level" id="level-badge">Level 1/72</span>
+    <span class="pill mode" id="mode-badge">🗺️ Campaign</span>
     <span class="pill" id="timer">⏱ 0:00</span>
     <span class="par-wrap">
       <span class="par-track"><span class="par-fill" id="par-bar-fill" style="display:block"></span></span>
-      <span class="par-label" id="par-label">par 1:58</span>
+      <span class="par-label" id="par-label">par 1:53</span>
     </span>
     <span class="pill" id="score">⭐ 0</span>
     <span class="pill streak" id="streak">streak —</span>
@@ -31,10 +31,12 @@
   <span class="counter"><span class="found" id="found-counter">Found 0</span> · <span class="remain" id="remain-counter">7 remain</span></span>
   <span class="progress-dots" id="progress-dots" aria-hidden="true"></span>
   <span class="spacer"></span>
+  <span class="mode-tabs" id="mode-tabs" role="group" aria-label="Game mode"></span>
   <button id="hint-button" type="button">💡 Hint ×3 −50</button>
-  <button id="restart-button" type="button">↻ Restart</button>
-  <button id="next-button" type="button">Next scene →</button>
-  <button id="mute-button" type="button">🔊 Sound</button>
+  <button id="codex-button" type="button">📖 Codex</button>
+  <button id="restart-button" type="button" title="Restart scene (R)">↻</button>
+  <button id="next-button" type="button">Next →</button>
+  <button id="mute-button" type="button" title="Mute (M)">🔊</button>
 </div>
 
 <div class="panels" id="panels">
@@ -58,19 +60,20 @@
       </div>
     </div>
   </div>
+  <div class="codex-overlay" id="codex-overlay"></div>
 </div>
 
 <div class="level-map-wrap">
-  <div class="level-map-title">🗺️ CAMPAIGN MAP — 36 SCENES · 6 WORLDS · CLICK ANY STOP TO JUMP IN</div>
+  <div class="level-map-title">🗺️ CAMPAIGN MAP — 72 SCENES · 8 WORLDS · 828 DIFFERENCES · CLICK ANY STOP TO JUMP IN</div>
   <div id="level-map"></div>
 </div>
 
 <footer>
-  Click a difference in <b>either</b> picture — found ones ring green in both. Quick finds build a
-  🔥 streak bonus; a miss costs 25 and breaks it; hints pulse a 💡 ring for −50. Beat par for a
-  time bonus and up to ⭐⭐⭐ per scene.
-  Keyboard: <kbd>←↑↓→</kbd> crosshair · <kbd>Tab</kbd> switch picture · <kbd>Enter</kbd> mark ·
-  <kbd>H</kbd> hint · <kbd>R</kbd> restart · <kbd>N</kbd> next · <kbd>M</kbd> mute · <kbd>1–9</kbd> jump.
+  Click a difference in <b>either</b> picture — found ones ring green in both. 🔥 streaks pay bonus
+  points; a miss costs 25; hints pulse a 💡 ring for −50; beat par for up to ⭐⭐⭐ per scene.
+  Modes: 🗺️ Campaign · 🍵 Zen · 📅 Daily · ⚡ Blitz (90s, +4s/find) · 📖 Codex ledgers all 828.
+  Keyboard: <kbd>←↑↓→</kbd> crosshair · <kbd>Tab</kbd> picture · <kbd>Enter</kbd> mark ·
+  <kbd>H</kbd> hint · <kbd>C</kbd> codex · <kbd>R</kbd> restart · <kbd>N</kbd> next · <kbd>M</kbd> mute.
   Every scene is drawn by code — no images, no network.
 </footer>
 <div id="status" aria-live="polite"></div>

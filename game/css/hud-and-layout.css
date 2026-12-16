@@ -1,6 +1,7 @@
 /* Double Take layout: deep-plum stage, amber accents, mint counters.
-   The HUD is built to read at a glance — depth numbers up top, the
-   found/remain counter big, the 36-stop map always in frame. */
+   The HUD is built to read at a glance — depth numbers up top (828
+   differences, 72 scenes, 8 worlds, 4 modes), the found/remain counter
+   big, mode tabs and the 72-stop map always in frame. */
 
 * { box-sizing: border-box; }
 
@@ -16,7 +17,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 10px 14px 14px;
+  padding: 7px 14px 6px;
   background: radial-gradient(1100px 600px at 50% -10%, #372a5e 0%, #191423 62%);
 }
 
@@ -28,28 +29,23 @@ header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 18px;
+  gap: 6px 18px;
 }
 
 h1 {
-  font-size: 34px;
+  font-size: 32px;
   margin: 0;
   letter-spacing: 0.5px;
   line-height: 1;
 }
 h1 .take { color: #ffb340; }
 
-.tagline {
-  color: #c9bce8;
-  font-size: 14px;
-  margin-top: 3px;
-}
-
 .depth-line {
   color: #7df0c8;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
   margin-top: 2px;
+  letter-spacing: 0.2px;
 }
 
 .hud {
@@ -71,7 +67,9 @@ h1 .take { color: #ffb340; }
   white-space: nowrap;
 }
 .pill.level { background: #ffb340; color: #2a1a05; border-color: #ffb340; }
+.pill.mode { background: #14402e; border-color: #2ee66b; color: #a9f5c6; }
 .pill.streak.hot { background: #5e2a1a; border-color: #ff8c42; color: #ffd9b0; }
+.pill.danger { background: #5e1a2a; border-color: #ff3355; color: #ffd0da; }
 
 .par-wrap {
   display: flex;
@@ -99,19 +97,19 @@ h1 .take { color: #ffb340; }
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 8px 13px;
-  margin: 8px 0 7px;
+  gap: 8px 8px;
+  margin: 7px 0 6px;
 }
 
 .scene-title {
-  font-size: 19px;
+  font-size: 16px;
   font-weight: 800;
   margin: 0;
   white-space: nowrap;
 }
 
 .counter {
-  font-size: 19px;
+  font-size: 18px;
   white-space: nowrap;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -121,12 +119,12 @@ h1 .take { color: #ffb340; }
 
 .progress-dots {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   align-items: center;
 }
 .progress-dot {
-  width: 12px;
-  height: 12px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   border: 2px solid #4a3a7d;
   background: #241a3d;
@@ -139,13 +137,35 @@ h1 .take { color: #ffb340; }
 
 .spacer { flex: 1; }
 
+.mode-tabs {
+  display: flex;
+  gap: 4px;
+  background: rgba(42, 32, 68, 0.7);
+  border: 1px solid #3a2c5e;
+  border-radius: 12px;
+  padding: 3px;
+}
+button.mode-tab {
+  border: none;
+  background: transparent;
+  padding: 5px 8px;
+  font-size: 13px;
+  border-radius: 9px;
+  color: #c9bce8;
+}
+button.mode-tab.active {
+  background: #ffb340;
+  color: #2a1a05;
+  box-shadow: 0 0 10px rgba(255, 179, 64, 0.55);
+}
+
 button {
   background: #2a2044;
   color: #f4eefc;
   border: 1px solid #4a3a7d;
   border-radius: 10px;
-  padding: 7px 11px;
-  font-size: 14px;
+  padding: 6px 9px;
+  font-size: 13.5px;
   white-space: nowrap;
   font-weight: 700;
   cursor: pointer;
@@ -164,7 +184,7 @@ button.primary:hover:not(:disabled) { background: #ffc266; }
 .panels {
   position: relative;
   display: flex;
-  gap: 16px;
+  gap: 14px;
 }
 
 figure.panel {
@@ -181,7 +201,7 @@ figcaption.panel-label {
   font-weight: 800;
   letter-spacing: 1.6px;
   color: #c9bce8;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 figcaption.panel-label .panel-note {
   letter-spacing: 0;
@@ -204,7 +224,7 @@ canvas {
 #toast {
   position: absolute;
   left: 50%;
-  top: 34px;
+  top: 32px;
   transform: translateX(-50%) translateY(-8px);
   background: rgba(24, 16, 44, 0.94);
   border: 1px solid #ffb340;
@@ -239,57 +259,141 @@ canvas {
   padding: 26px 38px;
   text-align: center;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-  max-width: 520px;
+  max-width: 540px;
 }
 .win-card h2 { margin: 0 0 6px; font-size: 30px; }
 .win-stars { font-size: 40px; letter-spacing: 6px; margin: 4px 0; }
 .win-stats { color: #c9bce8; font-size: 16px; line-height: 1.55; margin: 8px 0 16px; }
 .win-actions { display: flex; gap: 10px; justify-content: center; }
 
+/* Codex ledger overlay: the depth receipt over both panels. */
+.codex-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 10, 34, 0.72);
+  border-radius: 14px;
+  z-index: 7;
+  padding: 10px;
+}
+.codex-overlay.show { display: flex; }
+.codex-card {
+  background: #221842;
+  border: 2px solid #ffb340;
+  border-radius: 16px;
+  padding: 10px 20px 9px;
+  width: min(1080px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+.codex-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 5px;
+}
+.codex-head h2 { margin: 0; font-size: 22px; letter-spacing: 0.6px; }
+.codex-grand {
+  color: #7df0c8;
+  font-size: 17px;
+  font-weight: 800;
+}
+.codex-head button { margin-left: auto; }
+.codex-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.codex-table th {
+  text-align: left;
+  color: #a793cf;
+  font-size: 11.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-bottom: 1px solid #4a3a7d;
+}
+.codex-table td {
+  padding: 2.2px 8px;
+  border-bottom: 1px solid rgba(74, 58, 125, 0.45);
+  color: #e6defa;
+  white-space: nowrap;
+}
+.codex-table td.codex-world { font-weight: 800; color: #fff; }
+.codex-table td.codex-num { color: #7df0c8; font-weight: 800; }
+.codex-section {
+  margin: 7px 0 4px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: #a793cf;
+}
+.codex-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.codex-chip {
+  background: #2a2044;
+  border: 1px solid #4a3a7d;
+  border-radius: 9px;
+  padding: 4px 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.codex-chip b { color: #ffb340; }
+.codex-chip small { color: #a793cf; font-weight: 600; margin-left: 5px; }
+.codex-foot {
+  margin-top: 7px;
+  font-size: 14px;
+  color: #c9bce8;
+}
+.codex-foot b { color: #7df0c8; }
+
 .level-map-wrap {
-  margin-top: 8px;
+  margin-top: 5px;
   background: rgba(42, 32, 68, 0.55);
   border: 1px solid #3a2c5e;
   border-radius: 14px;
-  padding: 6px 12px 7px;
+  padding: 4px 12px 5px;
 }
 .level-map-title {
   font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 1.4px;
   color: #a793cf;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 #level-map {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: 3px 14px;
 }
 .map-world {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 .map-world-label {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: #c9bce8;
   white-space: nowrap;
 }
-.map-stops { display: flex; gap: 4px; }
+.map-stops { display: flex; gap: 3px; }
 button.map-stop {
-  padding: 3px 0;
-  width: 30px;
-  font-size: 12.5px;
-  border-radius: 8px;
+  padding: 2.5px 0;
+  width: 29px;
+  font-size: 11.5px;
+  border-radius: 7px;
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 button.map-stop.done {
   background: #14402e;
   border-color: #2ee66b;
   color: #a9f5c6;
-  width: auto;
-  padding: 3px 5px;
 }
 button.map-stop.current {
   background: #ffb340;
@@ -300,9 +404,9 @@ button.map-stop.current {
 
 footer {
   color: #a793cf;
-  font-size: 12.5px;
-  margin-top: 7px;
-  line-height: 1.45;
+  font-size: 11.5px;
+  margin-top: 4px;
+  line-height: 1.35;
 }
 kbd {
   background: #2a2044;

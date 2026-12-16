@@ -1,8 +1,9 @@
 // Double Take — hand-in program (Node 22, standard library only).
 //
 // The game itself is the static site in game/: a shell page plus one-job
-// modules under game/js/ that procedurally draw 36 spot-the-difference
-// scenes (378 differences across 6 worlds) on canvas, so it plays
+// modules under game/js/ that procedurally draw 72 spot-the-difference
+// scenes (828 differences across 8 worlds, four modes: Campaign, Zen,
+// Daily, Blitz, plus a codex ledger) on canvas, so it plays
 // offline in a desktop browser with no network request and no assets.
 // This program copies game/ and screenshots/
 // beside itself into the output directory (/output in the grader,
